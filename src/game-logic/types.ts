@@ -83,3 +83,99 @@ export interface GameState {
 
 export const TOTAL_GOATS = 20;
 export const GOATS_TO_WIN = 5;
+
+// --- META-GAME TYPES ---
+
+export interface UserProfile {
+  id: string;
+  username: string;
+  email?: string;
+  avatar: string;
+  level: number;
+  xp: number;
+  createdAt: number;
+  lastLogin: number;
+}
+
+export interface UserStats {
+  totalGames: number;
+  gamesWon: number;
+  gamesLost: number;
+  winStreak: number;
+  bestWinStreak: number;
+  totalPlayTime: number; // in seconds
+  averageGameTime: number; // in seconds
+  fastestWin: number; // in seconds
+  tigerGames: number;
+  tigerWins: number;
+  goatsCaptured: number;
+  goatGames: number;
+  goatWins: number;
+  tigersTrapped: number;
+  aiWins: {
+    1: number;
+    2: number;
+    3: number;
+    4: number;
+    5: number;
+  };
+}
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: 'First Steps' | 'Milestones' | 'Streaks' | 'Mastery' | 'Special';
+  requirement: number;
+  reward: number; // XP
+  designRewardId?: string;
+}
+
+export interface AchievementState {
+  id: string;
+  unlocked: boolean;
+  unlockedAt?: number;
+  progress: number;
+}
+
+export interface PieceDesign {
+  id: string;
+  name: string;
+  description: string;
+  category: 'TIGER' | 'GOAT';
+  rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary';
+  unlockRequirement?: string;
+  color: string;
+  gradient?: string[];
+  emoji?: string;
+}
+
+export interface GameResult {
+  winner: Player | null;
+  playerRole: Player | null; // null if LOCAL
+  aiDifficulty?: AIDifficulty;
+  moves: number;
+  duration: number; // in seconds
+  goatsCaptured: number;
+  timestamp: number;
+}
+
+export interface DailyChallenge {
+  id: string;
+  title: string;
+  description: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  type: 'WIN_AI' | 'CAPTURE' | 'SPEED' | 'MOVES' | 'WIN_STREAK' | 'PLAY_AS' | 'PERFECT';
+  targetValue: number;
+  xpReward: number;
+  difficultyRequirement?: AIDifficulty;
+  roleRequirement?: Player;
+}
+
+export interface ChallengeState {
+  id: string; // references DailyChallenge.id
+  progress: number;
+  completed: boolean;
+  expiresAt: number;
+}
