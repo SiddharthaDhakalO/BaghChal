@@ -147,7 +147,7 @@ export interface PieceDesign {
   rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary';
   unlockRequirement?: string;
   color: string;
-  gradient?: string[];
+  gradient?: [string, string, ...string[]];
   emoji?: string;
 }
 

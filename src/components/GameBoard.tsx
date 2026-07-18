@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, StyleSheet, View, Easing } from 'react-native';
+import { Animated, Dimensions, StyleSheet, Text, View, Easing } from 'react-native';
 import Svg, { Circle, G, Line } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CONNECTIONS } from '../game-logic/GameEngine';
-import { GameState } from '../game-logic/types';
+import { GameState, PieceDesign } from '../game-logic/types';
 import { Theme } from '../theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -22,6 +22,8 @@ interface GameBoardProps {
   validMoves: number[];
   lastMove: { from: number | null; to: number } | null;
   onPositionPress: (position: number) => void;
+  tigerDesign?: PieceDesign;
+  goatDesign?: PieceDesign;
 }
 
 interface PieceData {
@@ -41,6 +43,8 @@ const GameBoard: React.FC<GameBoardProps> = ({
   validMoves,
   lastMove,
   onPositionPress,
+  tigerDesign,
+  goatDesign,
 }) => {
   const [pieces, setPieces] = useState<PieceData[]>([]);
   const isFirstRender = useRef(true);
@@ -312,6 +316,13 @@ const GameBoard: React.FC<GameBoardProps> = ({
       {/* Animated Pieces */}
       {pieces.map((piece) => {
         const isTiger = piece.type === 'TIGER';
+        const design = isTiger ? tigerDesign : goatDesign;
+        const backgroundColor = design
+          ? design.color
+          : isTiger ? Theme.colors.accentTiger[0] : Theme.colors.accentGoat;
+        const borderColor = design
+          ? (design.gradient ? design.gradient[design.gradient.length - 1] : design.color)
+          : isTiger ? Theme.colors.accentTiger[1] : '#D6C7B1';
         return (
           <Animated.View
             key={piece.id}
@@ -324,17 +335,21 @@ const GameBoard: React.FC<GameBoardProps> = ({
                   { scale: piece.scale },
                 ],
                 opacity: piece.opacity,
-                backgroundColor: isTiger ? Theme.colors.accentTiger[0] : Theme.colors.accentGoat,
-                borderColor: isTiger ? Theme.colors.accentTiger[1] : '#D6C7B1',
+                backgroundColor,
+                borderColor,
               },
             ]}
             pointerEvents="none"
           >
-            <MaterialCommunityIcons 
-              name={isTiger ? 'paw' : 'sheep'} 
-              size={PIECE_RADIUS * 1.3} 
-              color={isTiger ? Theme.colors.background : Theme.colors.textOnGoatCard} 
-            />
+            {design?.emoji ? (
+              <Text style={{ fontSize: PIECE_RADIUS * 1.1 }}>{design.emoji}</Text>
+            ) : (
+              <MaterialCommunityIcons
+                name={isTiger ? 'paw' : 'sheep'}
+                size={PIECE_RADIUS * 1.3}
+                color={isTiger ? Theme.colors.background : Theme.colors.textOnGoatCard}
+              />
+            )}
           </Animated.View>
         );
       })}

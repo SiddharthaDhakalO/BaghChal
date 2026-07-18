@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,12 +11,17 @@ import {
 } from '../game-logic/GameEngine';
 import {
   GameMode,
+  GameResult,
   GameState,
   GOATS_TO_WIN,
+  PieceDesign,
   Player,
   TOTAL_GOATS,
   AIDifficulty,
 } from '../game-logic/types';
+import UserService from '../services/UserService';
+import { ACHIEVEMENTS } from '../data/achievements';
+import { PIECE_DESIGNS } from '../data/pieceDesigns';
 import { Theme } from '../theme';
 
 const AI_MOVE_DELAY_MS = 400;
@@ -30,14 +35,50 @@ interface GameScreenProps {
 const playerLabel = (player: Player) =>
   player === 'TIGER' ? 'Tigers' : 'Goats';
 
+interface GameRewards {
+  xpGained: number;
+  leveledUp: boolean;
+  unlockedAchievements: string[];
+}
+
 const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit }) => {
   const [history, setHistory] = useState<GameState[]>([newGame()]);
   const [selected, setSelected] = useState<number | null>(null);
+  const [rewards, setRewards] = useState<GameRewards | null>(null);
+  const [tigerDesign, setTigerDesign] = useState<PieceDesign | undefined>();
+  const [goatDesign, setGoatDesign] = useState<PieceDesign | undefined>();
+  const gameStartTime = useRef(Date.now());
+  const resultRecorded = useRef(false);
 
   const state = history[history.length - 1];
   const aiPlayer: Player | null =
     mode === 'AI_GOAT' ? 'TIGER' : mode === 'AI_TIGER' ? 'GOAT' : null;
+  const playerRole: Player | null =
+    mode === 'AI_GOAT' ? 'GOAT' : mode === 'AI_TIGER' ? 'TIGER' : null;
   const isAiTurn = !state.winner && state.turn === aiPlayer;
+
+  useEffect(() => {
+    UserService.getSelectedDesigns().then(({ tiger, goat }) => {
+      setTigerDesign(PIECE_DESIGNS.find((d) => d.id === tiger));
+      setGoatDesign(PIECE_DESIGNS.find((d) => d.id === goat));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!state.winner || resultRecorded.current) return;
+    resultRecorded.current = true;
+
+    const result: GameResult = {
+      winner: state.winner,
+      playerRole,
+      aiDifficulty: mode === 'LOCAL' ? undefined : difficulty,
+      moves: state.moveHistory.length,
+      duration: Math.floor((Date.now() - gameStartTime.current) / 1000),
+      goatsCaptured: state.goatsCaptured,
+      timestamp: Date.now(),
+    };
+    UserService.recordGameResult(result).then(setRewards);
+  }, [state.winner]);
 
   const validMoves = useMemo(
     () => (selected !== null ? getValidDestinations(state, selected) : []),
@@ -106,6 +147,9 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const handleNewGame = () => {
     setHistory([newGame()]);
     setSelected(null);
+    setRewards(null);
+    gameStartTime.current = Date.now();
+    resultRecorded.current = false;
   };
 
   const statusText = state.winner
@@ -152,6 +196,8 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
           validMoves={validMoves}
           lastMove={lastMove}
           onPositionPress={handlePositionPress}
+          tigerDesign={tigerDesign}
+          goatDesign={goatDesign}
         />
 
         <View style={styles.controls}>
@@ -189,6 +235,26 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
                   ? `Tigers captured ${state.goatsCaptured} goats.`
                   : 'All tigers are trapped.'}
               </Text>
+              {rewards && rewards.xpGained > 0 && (
+                <View style={styles.rewardsSection}>
+                  <View style={styles.xpBadge}>
+                    <MaterialCommunityIcons name="star-four-points" size={16} color={Theme.colors.accentGold} />
+                    <Text style={styles.xpBadgeText}>+{rewards.xpGained} XP</Text>
+                  </View>
+                  {rewards.leveledUp && (
+                    <Text style={styles.levelUpText}>🎉 Level Up!</Text>
+                  )}
+                  {rewards.unlockedAchievements.map((id) => {
+                    const ach = ACHIEVEMENTS.find((a) => a.id === id);
+                    if (!ach) return null;
+                    return (
+                      <Text key={id} style={styles.achievementUnlockText}>
+                        {ach.icon} Achievement: {ach.name}
+                      </Text>
+                    );
+                  })}
+                </View>
+              )}
               <TouchableOpacity
                 style={[
                   styles.newGameButton, 
@@ -335,6 +401,35 @@ const styles = StyleSheet.create({
     color: Theme.colors.accentGold,
     fontSize: 15,
     marginTop: 6,
+  },
+  rewardsSection: {
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  xpBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(224, 145, 47, 0.15)',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+  },
+  xpBadgeText: {
+    color: Theme.colors.accentGold,
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  levelUpText: {
+    color: Theme.colors.textPrimary,
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  achievementUnlockText: {
+    color: Theme.colors.textSecondary,
+    fontSize: 13,
+    textAlign: 'center',
   },
 });
 

@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { GameMode } from '../game-logic/types';
+import { GameMode, UserProfile } from '../game-logic/types';
+import UserService from '../services/UserService';
 import { Theme } from '../theme';
 
 interface HomeScreenProps {
   onStartGame: (mode: GameMode) => void;
   onOpenTutorial: () => void;
+  onOpenProfile: () => void;
+  onOpenChallenges: () => void;
 }
 
 const MenuButton = ({
@@ -76,9 +79,42 @@ const MenuButton = ({
   );
 };
 
-const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial }) => (
+const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial, onOpenProfile, onOpenChallenges }) => {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [pendingChallenges, setPendingChallenges] = useState(0);
+
+  useEffect(() => {
+    const load = async () => {
+      const p = await UserService.getProfile();
+      setProfile(p);
+      const challenges = await UserService.getDailyChallenges();
+      setPendingChallenges(challenges.filter((c) => !c.completed).length);
+    };
+    load();
+  }, []);
+
+  return (
   <View style={styles.container}>
     <SafeAreaView style={styles.safeArea}>
+      <View style={styles.topBar}>
+        <TouchableOpacity style={styles.challengeButton} onPress={onOpenChallenges} activeOpacity={0.8}>
+          <MaterialCommunityIcons name="star-circle" size={24} color={Theme.colors.accentGold} />
+          {pendingChallenges > 0 && (
+            <View style={styles.challengeBadge}>
+              <Text style={styles.challengeBadgeText}>{pendingChallenges}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.profileButton} onPress={onOpenProfile} activeOpacity={0.8}>
+          <Text style={styles.profileAvatar}>{profile?.avatar ?? '👤'}</Text>
+          {profile && (
+            <View style={styles.profileLevelBadge}>
+              <Text style={styles.profileLevelText}>{profile.level}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.header}>
         <Text style={styles.title}>Bagh-Chal</Text>
         <Text style={styles.subtitle}>बाघ चाल</Text>
@@ -119,7 +155,8 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial }) 
       <Text style={styles.footer}>Version 1.0.0</Text>
     </SafeAreaView>
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -130,9 +167,74 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
   },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  challengeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  challengeBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#EF4444',
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  challengeBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  profileButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileAvatar: {
+    fontSize: 24,
+  },
+  profileLevelBadge: {
+    position: 'absolute',
+    bottom: -4,
+    right: -4,
+    backgroundColor: Theme.colors.accentGold,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: Theme.colors.background,
+  },
+  profileLevelText: {
+    color: Theme.colors.background,
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
   header: {
     alignItems: 'center',
-    marginTop: 64,
+    marginTop: 28,
     marginBottom: 40,
   },
   title: {
