@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GameMode } from '../game-logic/types';
+import { Theme } from '../theme';
 
 interface HomeScreenProps {
   onStartGame: (mode: GameMode) => void;
@@ -10,70 +12,119 @@ interface HomeScreenProps {
 }
 
 const MenuButton = ({
-  emoji,
+  iconName,
   title,
   subtitle,
   onPress,
+  variant,
 }: {
-  emoji: string;
+  iconName: keyof typeof MaterialCommunityIcons.glyphMap;
   title: string;
   subtitle: string;
   onPress: () => void;
-}) => (
-  <TouchableOpacity style={styles.menuButton} onPress={onPress} activeOpacity={0.8}>
-    <Text style={styles.menuEmoji}>{emoji}</Text>
-    <View style={styles.menuTextWrap}>
-      <Text style={styles.menuTitle}>{title}</Text>
-      <Text style={styles.menuSubtitle}>{subtitle}</Text>
-    </View>
-    <Text style={styles.chevron}>›</Text>
-  </TouchableOpacity>
-);
+  variant: 'tiger' | 'goat' | 'neutral';
+}) => {
+  const isTiger = variant === 'tiger';
+  const isGoat = variant === 'goat';
+
+  const cardStyle = [
+    styles.menuButton,
+    isGoat && styles.menuButtonGoat,
+    variant === 'neutral' && styles.menuButtonNeutral,
+  ];
+
+  const content = (
+    <>
+      <View style={[styles.iconWrap, isTiger && styles.iconWrapLight, isGoat && styles.iconWrapDark, variant === 'neutral' && styles.iconWrapNeutral]}>
+        <MaterialCommunityIcons 
+          name={iconName} 
+          size={26} 
+          color={isTiger ? Theme.colors.background : isGoat ? Theme.colors.background : Theme.colors.accentGold} 
+        />
+      </View>
+      <View style={styles.menuTextWrap}>
+        <Text style={[styles.menuTitle, isGoat && styles.menuTitleGoat]}>{title}</Text>
+        <Text style={[styles.menuSubtitle, isGoat && styles.menuSubtitleGoat]}>{subtitle}</Text>
+      </View>
+      <MaterialCommunityIcons 
+        name="chevron-right" 
+        size={26} 
+        color={isGoat ? Theme.colors.textOnGoatCard : Theme.colors.textSecondary} 
+      />
+    </>
+  );
+
+  if (isTiger) {
+    return (
+      <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={styles.menuButtonWrapper}>
+        <LinearGradient
+          colors={Theme.colors.accentTiger}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.menuButtonTiger}
+        >
+          {content}
+        </LinearGradient>
+      </TouchableOpacity>
+    );
+  }
+
+  return (
+    <TouchableOpacity style={cardStyle} onPress={onPress} activeOpacity={0.8}>
+      {content}
+    </TouchableOpacity>
+  );
+};
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial }) => (
-  <LinearGradient colors={['#264653', '#1B3540']} style={styles.container}>
+  <View style={styles.container}>
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <Text style={styles.title}>Bagh-Chal</Text>
         <Text style={styles.subtitle}>बाघ चाल</Text>
-        <Text style={styles.description}>Traditional Nepali Strategy Game</Text>
+        <Text style={styles.description}>Traditional Nepali strategy game</Text>
       </View>
 
       <View style={styles.menu}>
         <MenuButton
-          emoji="🐐"
-          title="Play as Goats"
-          subtitle="vs AI tigers"
-          onPress={() => onStartGame('AI_GOAT')}
-        />
-        <MenuButton
-          emoji="🐯"
-          title="Play as Tigers"
-          subtitle="vs AI goats"
+          iconName="paw"
+          title="Play as tigers"
+          subtitle="Hunt the goats"
+          variant="tiger"
           onPress={() => onStartGame('AI_TIGER')}
         />
         <MenuButton
-          emoji="👥"
-          title="Two Players"
-          subtitle="Pass and play on this device"
+          iconName="sheep"
+          title="Play as goats"
+          subtitle="Trap the tigers"
+          variant="goat"
+          onPress={() => onStartGame('AI_GOAT')}
+        />
+        <MenuButton
+          iconName="account-multiple"
+          title="Two players"
+          subtitle="Pass and play"
+          variant="neutral"
           onPress={() => onStartGame('LOCAL')}
         />
         <MenuButton
-          emoji="📖"
-          title="How to Play"
+          iconName="book-open-variant"
+          title="How to play"
           subtitle="Rules and strategy"
+          variant="neutral"
           onPress={onOpenTutorial}
         />
       </View>
 
       <Text style={styles.footer}>Version 1.0.0</Text>
     </SafeAreaView>
-  </LinearGradient>
+  </View>
 );
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.colors.background,
   },
   safeArea: {
     flex: 1,
@@ -81,66 +132,98 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginTop: 48,
+    marginTop: 64,
+    marginBottom: 40,
   },
   title: {
-    fontSize: 46,
-    fontWeight: 'bold',
-    color: '#FDFDF7',
+    fontSize: Theme.typography.titleSize,
+    fontWeight: Theme.typography.fontWeightMedium,
+    color: Theme.colors.textPrimary,
   },
   subtitle: {
-    fontSize: 24,
-    color: '#E9C46A',
-    marginTop: 6,
+    fontSize: Theme.typography.devanagariSize,
+    fontWeight: Theme.typography.fontWeightMedium,
+    color: Theme.colors.accentGold,
+    marginTop: 4,
   },
   description: {
     fontSize: 14,
-    color: '#FDFDF7',
-    opacity: 0.7,
-    marginTop: 8,
+    color: Theme.colors.textSecondary,
+    marginTop: 16,
   },
   menu: {
     flex: 1,
     justifyContent: 'center',
-    gap: 14,
+    gap: 16,
+  },
+  menuButtonWrapper: {
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   menuButton: {
-    backgroundColor: 'rgba(253, 253, 247, 0.08)',
-    borderColor: 'rgba(253, 253, 247, 0.15)',
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 16,
   },
-  menuEmoji: {
-    fontSize: 30,
-    marginRight: 14,
+  menuButtonTiger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+  },
+  menuButtonGoat: {
+    backgroundColor: Theme.colors.accentGoat,
+  },
+  menuButtonNeutral: {
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: 1,
+  },
+  iconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  iconWrapLight: {
+    backgroundColor: 'rgba(255,255,255,0.25)',
+  },
+  iconWrapDark: {
+    backgroundColor: 'rgba(0,0,0,0.1)',
+  },
+  iconWrapNeutral: {
+    backgroundColor: 'rgba(0,0,0,0.2)',
   },
   menuTextWrap: {
     flex: 1,
   },
   menuTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '600',
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
+  },
+  menuTitleGoat: {
+    color: Theme.colors.textOnGoatCard,
   },
   menuSubtitle: {
     fontSize: 13,
-    color: '#FDFDF7',
-    opacity: 0.6,
+    color: Theme.colors.textPrimary,
+    opacity: 0.8,
     marginTop: 2,
   },
-  chevron: {
-    fontSize: 26,
-    color: '#FDFDF7',
-    opacity: 0.4,
+  menuSubtitleGoat: {
+    color: Theme.colors.textOnGoatCard,
+    opacity: 0.7,
   },
   footer: {
     textAlign: 'center',
-    color: '#FDFDF7',
-    opacity: 0.4,
-    marginBottom: 16,
+    color: Theme.colors.textSecondary,
+    opacity: 0.6,
+    marginBottom: 24,
+    fontSize: 12,
   },
 });
 

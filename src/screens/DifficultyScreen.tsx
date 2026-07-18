@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   AIDifficulty,
   DIFFICULTY_CONFIG,
   GameMode,
 } from '../game-logic/types';
+import { Theme } from '../theme';
 
 interface DifficultyScreenProps {
   mode: GameMode;
@@ -22,6 +23,17 @@ interface DifficultyScreenProps {
 
 const LEVELS: AIDifficulty[] = [1, 2, 3, 4, 5];
 
+const getDifficultyColor = (level: AIDifficulty) => {
+  switch (level) {
+    case 1: return Theme.colors.difficulty.beginner;
+    case 2: return Theme.colors.difficulty.easy;
+    case 3: return Theme.colors.difficulty.medium;
+    case 4: return Theme.colors.difficulty.hard;
+    case 5: return Theme.colors.difficulty.pro;
+    default: return Theme.colors.difficulty.medium;
+  }
+};
+
 const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
   mode,
   onSelect,
@@ -29,11 +41,11 @@ const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
 }) => {
   const [selected, setSelected] = useState<AIDifficulty>(3);
 
-  const modeLabel =
-    mode === 'AI_GOAT' ? '🐐 Playing as Goats' : '🐯 Playing as Tigers';
+  const modeLabel = mode === 'AI_GOAT' ? 'Playing as Goats' : 'Playing as Tigers';
+  const modeIcon = mode === 'AI_GOAT' ? 'sheep' : 'paw';
 
   return (
-    <LinearGradient colors={['#264653', '#1B3540']} style={styles.container}>
+    <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onBack} hitSlop={12}>
@@ -43,31 +55,42 @@ const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
           <View style={styles.headerSpacer} />
         </View>
 
-        <Text style={styles.modeLabel}>{modeLabel}</Text>
+        <View style={styles.modeIndicator}>
+          <MaterialCommunityIcons name={modeIcon} size={20} color={Theme.colors.accentGold} />
+          <Text style={styles.modeLabel}>{modeLabel}</Text>
+        </View>
         <Text style={styles.sectionTitle}>Choose your challenge</Text>
 
         <View style={styles.levelList}>
           {LEVELS.map((level) => {
             const config = DIFFICULTY_CONFIG[level];
             const isSelected = selected === level;
+            const diffColor = getDifficultyColor(level);
+
             return (
               <TouchableOpacity
                 key={level}
                 style={[
                   styles.levelCard,
-                  isSelected && styles.levelCardSelected,
+                  { borderLeftColor: diffColor },
+                  isSelected && {
+                    borderColor: diffColor,
+                    backgroundColor: diffColor + '1A', // 10% opacity
+                  },
                 ]}
                 onPress={() => setSelected(level)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.levelEmoji}>{config.emoji}</Text>
+                <View style={[styles.iconWrap, { backgroundColor: diffColor + '26' }]}>
+                   <MaterialCommunityIcons name="brain" size={24} color={diffColor} />
+                </View>
                 <View style={styles.levelTextWrap}>
                   <Text style={styles.levelLabel}>{config.label}</Text>
                   <Text style={styles.levelDesc}>{config.description}</Text>
                 </View>
                 {isSelected && (
-                  <View style={styles.checkBadge}>
-                    <Text style={styles.checkMark}>✓</Text>
+                  <View style={[styles.checkBadge, { backgroundColor: diffColor }]}>
+                    <MaterialCommunityIcons name="check" size={18} color={Theme.colors.background} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -81,24 +104,18 @@ const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
             onPress={() => onSelect(selected)}
             activeOpacity={0.8}
           >
-            <LinearGradient
-              colors={['#E76F51', '#D4543A']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.startButtonGradient}
-            >
-              <Text style={styles.startButtonText}>Start Game</Text>
-            </LinearGradient>
+            <Text style={styles.startButtonText}>Start Game</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.colors.background,
   },
   safeArea: {
     flex: 1,
@@ -111,7 +128,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   headerAction: {
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
     fontSize: 17,
     width: 70,
   },
@@ -121,19 +138,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
+  },
+  modeIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    gap: 6,
   },
   modeLabel: {
-    textAlign: 'center',
-    color: '#E9C46A',
+    color: Theme.colors.accentGold,
     fontSize: 16,
     fontWeight: '600',
-    marginTop: 8,
   },
   sectionTitle: {
     textAlign: 'center',
-    color: '#FDFDF7',
-    opacity: 0.6,
+    color: Theme.colors.textSecondary,
     fontSize: 14,
     marginTop: 6,
     marginBottom: 20,
@@ -141,33 +162,26 @@ const styles = StyleSheet.create({
   levelList: {
     flex: 1,
     paddingHorizontal: 20,
-    gap: 10,
+    gap: 12,
     justifyContent: 'center',
   },
   levelCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(253, 253, 247, 0.06)',
-    borderColor: 'rgba(253, 253, 247, 0.1)',
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
     borderWidth: 1,
+    borderLeftWidth: 4,
     borderRadius: 14,
     padding: 14,
   },
-  levelCardSelected: {
-    backgroundColor: 'rgba(233, 196, 106, 0.12)',
-    borderColor: '#E9C46A',
-    borderWidth: 1.5,
-    shadowColor: '#E9C46A',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  levelEmoji: {
-    fontSize: 28,
+  iconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 14,
-    width: 38,
-    textAlign: 'center',
   },
   levelTextWrap: {
     flex: 1,
@@ -175,27 +189,20 @@ const styles = StyleSheet.create({
   levelLabel: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
   },
   levelDesc: {
     fontSize: 12,
-    color: '#FDFDF7',
-    opacity: 0.55,
+    color: Theme.colors.textSecondary,
     marginTop: 2,
   },
   checkBadge: {
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#E9C46A',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
-  },
-  checkMark: {
-    color: '#264653',
-    fontSize: 15,
-    fontWeight: 'bold',
   },
   footer: {
     paddingHorizontal: 20,
@@ -203,16 +210,13 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   startButton: {
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  startButtonGradient: {
+    backgroundColor: Theme.colors.accentGold,
     paddingVertical: 16,
     alignItems: 'center',
     borderRadius: 14,
   },
   startButtonText: {
-    color: '#FDFDF7',
+    color: Theme.colors.background,
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 0.5,

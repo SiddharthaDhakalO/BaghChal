@@ -6,6 +6,16 @@ This repository contains a full mobile implementation of the game built with Rea
 
 ---
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="./assets/home-screen.png" width="30%" alt="Home Screen" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./assets/game-screen.png" width="30%" alt="Game Screen" />
+</p>
+
+---
+
 ## 🚀 Features
 
 - **Three Game Modes**:

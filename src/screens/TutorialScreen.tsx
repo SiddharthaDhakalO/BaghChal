@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Theme } from '../theme';
 
 interface TutorialScreenProps {
   onBack: () => void;
@@ -22,7 +22,7 @@ const Bullet = ({ children }: { children: React.ReactNode }) => (
 );
 
 const TutorialScreen: React.FC<TutorialScreenProps> = ({ onBack }) => (
-  <LinearGradient colors={['#264653', '#1B3540']} style={styles.container}>
+  <View style={styles.container}>
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} hitSlop={12}>
@@ -85,12 +85,13 @@ const TutorialScreen: React.FC<TutorialScreenProps> = ({ onBack }) => (
         </Section>
       </ScrollView>
     </SafeAreaView>
-  </LinearGradient>
+  </View>
 );
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.colors.background,
   },
   safeArea: {
     flex: 1,
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   headerAction: {
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
     fontSize: 17,
     width: 70,
   },
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
   },
   content: {
     paddingHorizontal: 20,
@@ -123,13 +124,13 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   sectionTitle: {
-    color: '#E9C46A',
+    color: Theme.colors.accentGold,
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 8,
   },
   body: {
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
     opacity: 0.85,
     fontSize: 15,
     lineHeight: 22,
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   bulletDot: {
-    color: '#E9C46A',
+    color: Theme.colors.accentGold,
     marginRight: 8,
     fontSize: 15,
     lineHeight: 22,

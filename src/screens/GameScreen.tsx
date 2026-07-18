@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import GameBoard from '../components/GameBoard';
 import { getBestMove } from '../game-logic/AI';
 import {
@@ -17,6 +17,7 @@ import {
   TOTAL_GOATS,
   AIDifficulty,
 } from '../game-logic/types';
+import { Theme } from '../theme';
 
 const AI_MOVE_DELAY_MS = 400;
 
@@ -27,11 +28,9 @@ interface GameScreenProps {
 }
 
 const playerLabel = (player: Player) =>
-  player === 'TIGER' ? '🐯 Tigers' : '🐐 Goats';
+  player === 'TIGER' ? 'Tigers' : 'Goats';
 
 const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit }) => {
-  // Full state history; the last entry is the current position. Kept so Undo
-  // can rewind to the previous human turn.
   const [history, setHistory] = useState<GameState[]>([newGame()]);
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -69,7 +68,6 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const handlePositionPress = (position: number) => {
     if (state.winner || isAiTurn) return;
 
-    // Goat placement: tapping any empty point drops a goat.
     if (state.turn === 'GOAT' && state.phase === 'PLACEMENT') {
       if (state.board[position] === null) {
         const next = applyMove(state, { from: null, to: position });
@@ -97,7 +95,6 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const handleUndo = () => {
     setSelected(null);
     setHistory((h) => {
-      // Rewind to the most recent earlier position where the human is to move.
       let i = h.length - 2;
       if (aiPlayer !== null) {
         while (i > 0 && h[i].turn === aiPlayer) i--;
@@ -116,11 +113,11 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
     : isAiTurn
       ? 'AI is thinking…'
       : state.turn === 'GOAT' && state.phase === 'PLACEMENT'
-        ? `${playerLabel('GOAT')} — place a goat`
+        ? `Goats — place a goat`
         : `${playerLabel(state.turn)} to move`;
 
   return (
-    <LinearGradient colors={['#264653', '#1B3540']} style={styles.container}>
+    <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onExit} hitSlop={12}>
@@ -139,13 +136,15 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
           </View>
           <View style={styles.scoreItem}>
             <Text style={styles.scoreLabel}>Goats captured</Text>
-            <Text style={[styles.scoreValue, { color: '#E76F51' }]}>
+            <Text style={[styles.scoreValue, { color: Theme.colors.accentTiger[0] }]}>
               {state.goatsCaptured}/{GOATS_TO_WIN}
             </Text>
           </View>
         </View>
 
-        <Text style={styles.status}>{statusText}</Text>
+        <Text style={styles.status}>
+          {state.winner ? '' : state.turn === 'TIGER' ? '🐯 ' : '🐐 '}{statusText}
+        </Text>
 
         <GameBoard
           gameState={state}
@@ -157,26 +156,31 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
 
         <View style={styles.controls}>
           <TouchableOpacity
-            style={[styles.controlButton, history.length <= 1 && styles.disabled]}
+            style={[styles.undoButton, history.length <= 1 && styles.disabled]}
             onPress={handleUndo}
             disabled={history.length <= 1}
           >
-            <Text style={styles.controlText}>↩ Undo</Text>
+            <Text style={styles.undoButtonText}>↩ Undo</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.controlButton, styles.newGameButton]}
+            style={[
+              styles.newGameButton,
+              { backgroundColor: state.turn === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGold }
+            ]}
             onPress={handleNewGame}
           >
-            <Text style={styles.controlText}>⟳ New Game</Text>
+            <Text style={styles.newGameButtonText}>⟳ Restart</Text>
           </TouchableOpacity>
         </View>
 
         {state.winner && (
           <View style={styles.overlay} pointerEvents="box-none">
             <View style={styles.winnerCard}>
-              <Text style={styles.winnerEmoji}>
-                {state.winner === 'TIGER' ? '🐯' : '🐐'}
-              </Text>
+              <MaterialCommunityIcons 
+                name={state.winner === 'TIGER' ? 'paw' : 'sheep'} 
+                size={52} 
+                color={state.winner === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGoat} 
+              />
               <Text style={styles.winnerText}>
                 {playerLabel(state.winner)} win!
               </Text>
@@ -186,10 +190,13 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
                   : 'All tigers are trapped.'}
               </Text>
               <TouchableOpacity
-                style={[styles.controlButton, styles.newGameButton]}
+                style={[
+                  styles.newGameButton, 
+                  { backgroundColor: state.winner === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGold, width: '100%', alignItems: 'center' }
+                ]}
                 onPress={handleNewGame}
               >
-                <Text style={styles.controlText}>Play again</Text>
+                <Text style={styles.newGameButtonText}>Play again</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onExit} hitSlop={8}>
                 <Text style={styles.winnerMenuLink}>Back to menu</Text>
@@ -198,13 +205,14 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
           </View>
         )}
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.colors.background,
   },
   safeArea: {
     flex: 1,
@@ -217,7 +225,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   headerAction: {
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
     fontSize: 17,
     width: 70,
   },
@@ -227,33 +235,35 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
   },
   scorePanel: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: 'rgba(253,253,247,0.08)',
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: 1,
     marginHorizontal: 16,
     borderRadius: 12,
     paddingVertical: 12,
+    marginTop: 8,
   },
   scoreItem: {
     alignItems: 'center',
   },
   scoreLabel: {
-    color: '#FDFDF7',
-    opacity: 0.7,
+    color: Theme.colors.textSecondary,
     fontSize: 12,
   },
   scoreValue: {
-    color: '#FDFDF7',
+    color: Theme.colors.accentGold,
     fontSize: 22,
     fontWeight: 'bold',
     marginTop: 2,
   },
   status: {
     textAlign: 'center',
-    color: '#E9C46A',
+    color: Theme.colors.accentGold,
     fontSize: 17,
     fontWeight: '600',
     marginVertical: 14,
@@ -264,22 +274,31 @@ const styles = StyleSheet.create({
     gap: 14,
     marginTop: 20,
   },
-  controlButton: {
-    backgroundColor: 'rgba(253,253,247,0.15)',
+  undoButton: {
+    backgroundColor: 'transparent',
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: 1.5,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
   },
+  undoButtonText: {
+    color: Theme.colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+  },
   newGameButton: {
-    backgroundColor: '#E76F51',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  newGameButtonText: {
+    color: Theme.colors.background,
+    fontSize: 15,
+    fontWeight: 'bold',
   },
   disabled: {
     opacity: 0.4,
-  },
-  controlText: {
-    color: '#FDFDF7',
-    fontSize: 15,
-    fontWeight: '600',
   },
   overlay: {
     position: 'absolute',
@@ -289,11 +308,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
   },
   winnerCard: {
-    backgroundColor: '#264653',
-    borderColor: 'rgba(253,253,247,0.2)',
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
     borderWidth: 1,
     borderRadius: 18,
     padding: 28,
@@ -301,23 +320,19 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '78%',
   },
-  winnerEmoji: {
-    fontSize: 52,
-  },
   winnerText: {
-    color: '#FDFDF7',
+    color: Theme.colors.textPrimary,
     fontSize: 24,
     fontWeight: 'bold',
   },
   winnerDetail: {
-    color: '#FDFDF7',
-    opacity: 0.7,
+    color: Theme.colors.textSecondary,
     fontSize: 14,
     marginBottom: 8,
     textAlign: 'center',
   },
   winnerMenuLink: {
-    color: '#E9C46A',
+    color: Theme.colors.accentGold,
     fontSize: 15,
     marginTop: 6,
   },
