@@ -21,9 +21,9 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
+    padding: Theme.cards.padding,
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
@@ -31,18 +31,18 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   value: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     color: Theme.colors.textPrimary,
     marginBottom: 4,
   },
   label: {
-    fontSize: 12,
+    fontSize: Theme.typography.typeScale.caption.fontSize,
     color: Theme.colors.textSecondary,
     textAlign: 'center',
   },
   highlightLabel: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: '600',
   }
 });

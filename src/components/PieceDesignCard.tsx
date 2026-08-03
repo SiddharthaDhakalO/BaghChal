@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   unlockText: {
     fontSize: 11,
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: '600',
   },
   equipButton: {
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   equipButtonActive: {
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
   },
   equipButtonText: {
     color: Theme.colors.textPrimary,

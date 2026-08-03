@@ -56,7 +56,7 @@ const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
         </View>
 
         <View style={styles.modeIndicator}>
-          <MaterialCommunityIcons name={modeIcon} size={20} color={Theme.colors.accentGold} />
+          <MaterialCommunityIcons name={modeIcon} size={Theme.typography.iconSize} color={Theme.colors.textSecondary} />
           <Text style={styles.modeLabel}>{modeLabel}</Text>
         </View>
         <Text style={styles.sectionTitle}>Choose your challenge</Text>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modeLabel: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.textSecondary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   startButton: {
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent, // accent.600 — the single primary action on this screen
     paddingVertical: 16,
     alignItems: 'center',
     borderRadius: 14,

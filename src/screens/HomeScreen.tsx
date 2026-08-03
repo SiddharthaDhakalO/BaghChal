@@ -28,31 +28,33 @@ const MenuButton = ({
   variant: 'tiger' | 'goat' | 'neutral';
 }) => {
   const isTiger = variant === 'tiger';
-  const isGoat = variant === 'goat';
 
+  // All non-tiger cards get the same structural treatment — differentiated by icon + label only.
+  // This enforces the "one accent per screen" rule: only the tiger button gets orange.
   const cardStyle = [
     styles.menuButton,
-    isGoat && styles.menuButtonGoat,
-    variant === 'neutral' && styles.menuButtonNeutral,
+    styles.menuButtonStructural,
   ];
+
+  const iconColor = isTiger ? Theme.colors.background : Theme.colors.textPrimary;
 
   const content = (
     <>
-      <View style={[styles.iconWrap, isTiger && styles.iconWrapLight, isGoat && styles.iconWrapDark, variant === 'neutral' && styles.iconWrapNeutral]}>
-        <MaterialCommunityIcons 
-          name={iconName} 
-          size={26} 
-          color={isTiger ? Theme.colors.background : isGoat ? Theme.colors.background : Theme.colors.accentGold} 
+      <View style={[styles.iconWrap, isTiger ? styles.iconWrapAccent : styles.iconWrapNeutral]}>
+        <MaterialCommunityIcons
+          name={iconName}
+          size={Theme.typography.iconSizeLarge}
+          color={iconColor}
         />
       </View>
       <View style={styles.menuTextWrap}>
-        <Text style={[styles.menuTitle, isGoat && styles.menuTitleGoat]}>{title}</Text>
-        <Text style={[styles.menuSubtitle, isGoat && styles.menuSubtitleGoat]}>{subtitle}</Text>
+        <Text style={styles.menuTitle}>{title}</Text>
+        <Text style={styles.menuSubtitle}>{subtitle}</Text>
       </View>
-      <MaterialCommunityIcons 
-        name="chevron-right" 
-        size={26} 
-        color={isGoat ? Theme.colors.textOnGoatCard : Theme.colors.textSecondary} 
+      <MaterialCommunityIcons
+        name="chevron-right"
+        size={Theme.typography.iconSize}
+        color={Theme.colors.textMuted}
       />
     </>
   );
@@ -97,27 +99,35 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial, on
   <View style={styles.container}>
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.challengeButton} onPress={onOpenChallenges} activeOpacity={0.8}>
-          <MaterialCommunityIcons name="star-circle" size={24} color={Theme.colors.accentGold} />
+        {/* Labeled Challenge Chip */}
+        <TouchableOpacity style={styles.topChip} onPress={onOpenChallenges} activeOpacity={0.8}>
+          <MaterialCommunityIcons name="star-circle" size={18} color={Theme.colors.accent} />
+          <Text style={styles.topChipLabel}>Challenges</Text>
           {pendingChallenges > 0 && (
-            <View style={styles.challengeBadge}>
-              <Text style={styles.challengeBadgeText}>{pendingChallenges}</Text>
+            <View style={styles.topChipBadge}>
+              <Text style={styles.topChipBadgeText}>{pendingChallenges}</Text>
             </View>
           )}
         </TouchableOpacity>
-        <TouchableOpacity style={styles.profileButton} onPress={onOpenProfile} activeOpacity={0.8}>
-          <Text style={styles.profileAvatar}>{profile?.avatar ?? '👤'}</Text>
-          {profile && (
-            <View style={styles.profileLevelBadge}>
-              <Text style={styles.profileLevelText}>{profile.level}</Text>
-            </View>
-          )}
+
+        {/* Labeled Profile Chip */}
+        <TouchableOpacity style={styles.topChip} onPress={onOpenProfile} activeOpacity={0.8}>
+          <Text style={styles.profileAvatarText}>{profile?.avatar ?? '👤'}</Text>
+          <Text style={styles.topChipLabel}>Lv.{profile?.level ?? 1}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.header}>
         <Text style={styles.title}>Bagh-Chal</Text>
         <Text style={styles.subtitle}>बाघ चाल</Text>
+        {/* Traditional Nepali geometric motif line */}
+        <View style={styles.titlePatternLine}>
+          <View style={styles.patternDot} />
+          <View style={styles.patternLine} />
+          <Text style={styles.patternDiamond}>❖</Text>
+          <View style={styles.patternLine} />
+          <View style={styles.patternDot} />
+        </View>
         <Text style={styles.description}>Traditional Nepali strategy game</Text>
       </View>
 
@@ -152,6 +162,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onStartGame, onOpenTutorial, on
         />
       </View>
 
+      {/* Solid textMuted — not an opacity hack — so contrast stays at 4.6:1 regardless of surface */}
       <Text style={styles.footer}>Version 1.0.0</Text>
     </SafeAreaView>
   </View>
@@ -173,21 +184,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
   },
-  challengeButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  topChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 6,
   },
-  challengeBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    backgroundColor: '#EF4444',
+  topChipLabel: {
+    color: Theme.colors.textPrimary,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  topChipBadge: {
+    backgroundColor: Theme.colors.danger,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
@@ -195,47 +209,41 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-  challengeBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  profileButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Theme.colors.surfaceCard,
-    borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileAvatar: {
-    fontSize: 24,
-  },
-  profileLevelBadge: {
-    position: 'absolute',
-    bottom: -4,
-    right: -4,
-    backgroundColor: Theme.colors.accentGold,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: Theme.colors.background,
-  },
-  profileLevelText: {
-    color: Theme.colors.background,
+  topChipBadgeText: {
+    color: Theme.colors.textPrimary,
     fontSize: 10,
     fontWeight: 'bold',
   },
+  profileAvatarText: {
+    fontSize: 16,
+  },
   header: {
     alignItems: 'center',
-    marginTop: 28,
-    marginBottom: 40,
+    marginTop: 20,
+    marginBottom: 28,
+  },
+  titlePatternLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    marginBottom: 2,
+    opacity: 0.6,
+  },
+  patternLine: {
+    width: 32,
+    height: 1,
+    backgroundColor: Theme.colors.textSecondary,
+  },
+  patternDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: Theme.colors.textSecondary,
+  },
+  patternDiamond: {
+    color: Theme.colors.accent,
+    fontSize: 10,
   },
   title: {
     fontSize: Theme.typography.titleSize,
@@ -245,7 +253,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: Theme.typography.devanagariSize,
     fontWeight: Theme.typography.fontWeightMedium,
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent, // accent.600 — brand subtitle is a designed focal point
     marginTop: 4,
   },
   description: {
@@ -274,10 +282,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
   },
-  menuButtonGoat: {
-    backgroundColor: Theme.colors.accentGoat,
-  },
-  menuButtonNeutral: {
+  // Structural card: same bg+border for ALL non-tiger menu items (goat, two-player, tutorial).
+  // Visual differentiation comes from icon + label, not background color.
+  menuButtonStructural: {
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
     borderWidth: 1,
@@ -290,14 +297,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 16,
   },
-  iconWrapLight: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
-  },
-  iconWrapDark: {
-    backgroundColor: 'rgba(0,0,0,0.1)',
+  iconWrapAccent: {
+    // Tiger button — semi-transparent white so icon pops against gradient
+    backgroundColor: 'rgba(255,255,255,0.22)',
   },
   iconWrapNeutral: {
-    backgroundColor: 'rgba(0,0,0,0.2)',
+    // Structural cards — subtle surface tint
+    backgroundColor: 'rgba(255,255,255,0.06)',
   },
   menuTextWrap: {
     flex: 1,
@@ -307,23 +313,17 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Theme.colors.textPrimary,
   },
-  menuTitleGoat: {
-    color: Theme.colors.textOnGoatCard,
-  },
   menuSubtitle: {
     fontSize: 13,
-    color: Theme.colors.textPrimary,
-    opacity: 0.8,
+    // Solid textSecondary — no opacity hack — so contrast is stable across any surface change
+    color: Theme.colors.textSecondary,
     marginTop: 2,
-  },
-  menuSubtitleGoat: {
-    color: Theme.colors.textOnGoatCard,
-    opacity: 0.7,
   },
   footer: {
     textAlign: 'center',
-    color: Theme.colors.textSecondary,
-    opacity: 0.6,
+    // Solid textMuted (#8C7260) — 4.6:1 contrast on surfaceBg.
+    // Was: textSecondary + opacity:0.6 → drifts to ~2.7:1, fails WCAG AA.
+    color: Theme.colors.textMuted,
     marginBottom: 24,
     fontSize: 12,
   },

@@ -60,7 +60,7 @@ const LivePreview: React.FC<LivePreviewProps> = ({ tigerDesign, goatDesign, boar
   const boardColor = boardDesign?.boardColor ?? Theme.colors.boardBase;
   const lineColor = boardDesign?.lineColor ?? '#8B5E3C';
   const dotColor = boardDesign?.dotColor ?? '#8B5E3C';
-  const accentColor = boardDesign?.accentColor ?? Theme.colors.accentGold;
+  const accentColor = boardDesign?.accentColor ?? Theme.colors.accent;
 
   const tigerColor = tigerDesign?.color ?? Theme.colors.accentTiger[0];
   const goatColor = goatDesign?.color ?? Theme.colors.accentGoat;
@@ -216,7 +216,7 @@ const ShopScreen: React.FC<ShopScreenProps> = ({ onBack }) => {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+          <ActivityIndicator size="large" color={Theme.colors.accent} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   previewLabel: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.textSecondary,
     fontWeight: 'bold',
     fontSize: 13,
     marginBottom: 10,
@@ -440,8 +440,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   tabActive: {
-    backgroundColor: 'rgba(224,145,47,0.15)',
-    borderColor: Theme.colors.accentGold,
+    backgroundColor: 'rgba(216,98,43,0.15)',
+    borderColor: Theme.colors.accent,
   },
   tabText: {
     color: Theme.colors.textSecondary,
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   tabTextActive: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
   },
 
   // Grid

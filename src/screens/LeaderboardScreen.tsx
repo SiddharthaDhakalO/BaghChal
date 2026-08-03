@@ -85,7 +85,7 @@ const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onBack }) => {
   if (!entries) {
     return (
       <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+        <ActivityIndicator size="large" color={Theme.colors.accent} />
       </View>
     );
   }
@@ -175,8 +175,8 @@ const styles = StyleSheet.create({
   userSummary: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(224, 145, 47, 0.12)',
-    borderColor: Theme.colors.accentGold,
+    backgroundColor: 'rgba(216, 98, 43, 0.12)',
+    borderColor: Theme.colors.accent,
     borderWidth: 1,
     borderRadius: 16,
     marginHorizontal: 16,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   userSummaryRank: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     marginRight: 16,
   },
   userSummaryText: {
@@ -221,8 +221,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   userRow: {
-    borderColor: Theme.colors.accentGold,
-    backgroundColor: 'rgba(224, 145, 47, 0.08)',
+    borderColor: Theme.colors.accent,
+    backgroundColor: 'rgba(216, 98, 43, 0.08)',
   },
   rankBadge: {
     width: 30,
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.textPrimary,
   },
   userName: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
   },
   rowLevel: {
     fontSize: 11,

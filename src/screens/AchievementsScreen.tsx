@@ -68,7 +68,7 @@ const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ onBack }) => {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+          <ActivityIndicator size="large" color={Theme.colors.accent} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   progressText: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: 'bold',
   },
   categories: {
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   categoryTabActive: {
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
   },
   categoryText: {
     color: Theme.colors.textSecondary,

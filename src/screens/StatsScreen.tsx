@@ -31,7 +31,7 @@ const StatsScreen: React.FC<StatsScreenProps> = ({ onBack }) => {
   if (!stats) {
     return (
       <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+        <ActivityIndicator size="large" color={Theme.colors.accent} />
       </View>
     );
   }
@@ -100,7 +100,7 @@ const StatsScreen: React.FC<StatsScreenProps> = ({ onBack }) => {
                 <Text style={styles.aiEmoji}>{config.emoji}</Text>
                 <Text style={styles.aiLabel}>{config.label}</Text>
                 <View style={styles.aiWinsBadge}>
-                  <MaterialCommunityIcons name="trophy" size={14} color={Theme.colors.accentGold} />
+                  <MaterialCommunityIcons name="trophy" size={Theme.typography.iconSize} color={Theme.colors.accent} />
                   <Text style={styles.aiWinsText}>{wins}</Text>
                 </View>
               </View>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Theme.colors.accentGold,
+    color: Theme.colors.textSecondary,
     marginTop: 16,
     marginBottom: 10,
   },
@@ -183,13 +183,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(224, 145, 47, 0.12)',
+    backgroundColor: 'rgba(216, 98, 43, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
   },
   aiWinsText: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: 'bold',
     fontSize: 14,
   },

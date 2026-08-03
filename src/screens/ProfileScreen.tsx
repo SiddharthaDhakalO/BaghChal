@@ -6,13 +6,20 @@ import UserService from '../services/UserService';
 import AuthService from '../services/AuthService';
 import { UserProfile, UserStats } from '../game-logic/types';
 import { Theme } from '../theme';
-import { StatCard } from '../components/StatCard';
 
 interface ProfileScreenProps {
   onBack: () => void;
   onNavigate: (screen: 'achievements' | 'shop' | 'stats' | 'leaderboard' | 'history' | 'challenges') => void;
   onLogout: () => void;
 }
+
+const MenuItem = ({ icon, title, onPress }: { icon: any; title: string; onPress: () => void }) => (
+  <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
+    <MaterialCommunityIcons name={icon} size={Theme.typography.iconSize} color={Theme.colors.textPrimary} style={styles.menuIcon} />
+    <Text style={styles.menuTitle}>{title}</Text>
+    <MaterialCommunityIcons name="chevron-right" size={Theme.typography.iconSize} color={Theme.colors.textMuted} />
+  </TouchableOpacity>
+);
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onNavigate, onLogout }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -37,7 +44,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onNavigate, onLog
       { text: 'Cancel', style: 'cancel' },
       { 
         text: 'Logout', 
-        style: 'destructive',
+        style: 'default',
         onPress: async () => {
           await AuthService.logout();
           onLogout();
@@ -49,115 +56,92 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onNavigate, onLog
   if (loading || !profile || !stats) {
     return (
       <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+        <ActivityIndicator size="large" color={Theme.colors.accent} />
       </View>
     );
   }
 
-  const nextLevelXP = profile.level * 100;
-  const progressPercent = Math.min(100, Math.max(0, (profile.xp / nextLevelXP) * 100));
+  // Reframed XP math: calculate progress within the current level (100 XP per level step)
+  const currentLevelBaseXP = (profile.level - 1) * 100;
+  const xpInCurrentLevel = Math.max(0, profile.xp - currentLevelBaseXP);
+  const xpNeededForNext = Math.max(1, 100 - (xpInCurrentLevel % 100));
+  const progressPercent = Math.min(100, Math.max(0, (xpInCurrentLevel % 100)));
+
   const winRate = stats.totalGames > 0 ? Math.round((stats.gamesWon / stats.totalGames) * 100) : 0;
+  const joinedDate = new Date(profile.createdAt);
+  const joinedDateStr = `Joined ${joinedDate.toLocaleString('default', { month: 'short' })} ${joinedDate.getFullYear()}`;
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header: Back button on left, Title in middle, Neutral Log out text on right */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} hitSlop={12}>
+        <TouchableOpacity onPress={onBack} hitSlop={12} style={styles.headerLeft}>
           <Text style={styles.headerAction}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.title}>Profile</Text>
-        <TouchableOpacity onPress={handleLogout} hitSlop={12}>
-          <Text style={[styles.headerAction, { color: '#EF4444' }]}>Logout</Text>
+        <TouchableOpacity onPress={handleLogout} hitSlop={12} style={styles.headerRight}>
+          <Text style={styles.headerLogoutText}>Log out</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Profile Header */}
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Profile Avatar Header */}
         <View style={styles.profileHeader}>
-          <View style={styles.avatarContainer}>
-            <Text style={styles.avatar}>{profile.avatar}</Text>
-            <View style={styles.levelBadge}>
-              <Text style={styles.levelText}>{profile.level}</Text>
-            </View>
+          <View style={styles.avatarCircle}>
+            <MaterialCommunityIcons name="account-outline" size={32} color={Theme.colors.textPrimary} />
           </View>
           <Text style={styles.username}>{profile.username}</Text>
-          <Text style={styles.memberSince}>Joined {new Date(profile.createdAt).toLocaleDateString()}</Text>
+          <Text style={styles.memberSince}>{joinedDateStr}</Text>
         </View>
 
-        {/* XP Progress */}
+        {/* Reframed XP Section: "Level 5" ... "75 xp to level 6" */}
         <View style={styles.xpSection}>
           <View style={styles.xpHeader}>
-            <Text style={styles.xpLabel}>Level {profile.level}</Text>
-            <Text style={styles.xpValue}>{profile.xp} / {nextLevelXP} XP</Text>
+            <Text style={styles.xpLevelLabel}>Level {profile.level}</Text>
+            <Text style={styles.xpNeedLabel}>{xpNeededForNext} xp to level {profile.level + 1}</Text>
           </View>
           <View style={styles.progressBarBg}>
             <View style={[styles.progressBarFill, { width: `${progressPercent}%` }]} />
           </View>
         </View>
 
-        {/* Quick Stats */}
-        <View style={styles.statsGrid}>
-          <StatCard label="Games" value={stats.totalGames} />
-          <StatCard label="Wins" value={stats.gamesWon} />
-          <StatCard label="Win Rate" value={`${winRate}%`} highlight={winRate > 50} />
-          <StatCard label="Streak" value={stats.winStreak} highlight={stats.winStreak > 2} />
+        {/* Hero Win Rate Card */}
+        <View style={styles.heroWinRateCard}>
+          <Text style={styles.heroWinRateValue}>{winRate}%</Text>
+          <Text style={styles.heroWinRateLabel}>
+            Win rate · {stats.gamesWon} of {stats.totalGames} games
+          </Text>
         </View>
 
-        {/* Navigation Menu */}
-        <View style={styles.menu}>
-          <MenuItem 
-            icon="medal" 
-            title="Achievements" 
-            subtitle="View unlocked badges"
-            onPress={() => onNavigate('achievements')} 
-          />
-          <MenuItem 
-            icon="store" 
-            title="Shop" 
-            subtitle="Piece & board designs"
-            onPress={() => onNavigate('shop')} 
-          />
-          <MenuItem 
-            icon="star-circle" 
-            title="Daily Challenges" 
-            subtitle="Complete tasks for XP"
-            onPress={() => onNavigate('challenges')} 
-          />
-          <MenuItem 
-            icon="chart-bar" 
-            title="Detailed Stats" 
-            subtitle="Win rates, times, and more"
-            onPress={() => onNavigate('stats')} 
-          />
-          <MenuItem 
-            icon="history" 
-            title="Game History" 
-            subtitle="Past 50 games"
-            onPress={() => onNavigate('history')} 
-          />
-          <MenuItem 
-            icon="trophy" 
-            title="Leaderboard" 
-            subtitle="See how you rank"
-            onPress={() => onNavigate('leaderboard')} 
-          />
+        {/* Secondary Stats Row (Games, Wins, Streak) */}
+        <View style={styles.secondaryStatsRow}>
+          <View style={styles.secondaryStatTile}>
+            <Text style={styles.secondaryStatValue}>{stats.totalGames}</Text>
+            <Text style={styles.secondaryStatLabel}>games</Text>
+          </View>
+          <View style={styles.secondaryStatTile}>
+            <Text style={styles.secondaryStatValue}>{stats.gamesWon}</Text>
+            <Text style={styles.secondaryStatLabel}>wins</Text>
+          </View>
+          <View style={styles.secondaryStatTile}>
+            <Text style={styles.secondaryStatValue}>{stats.winStreak}</Text>
+            <Text style={styles.secondaryStatLabel}>streak</Text>
+          </View>
+        </View>
+
+        {/* Unified Navigation Menu */}
+        <View style={styles.menuContainer}>
+          <MenuItem icon="trophy-outline" title="Achievements" onPress={() => onNavigate('achievements')} />
+          <MenuItem icon="store-outline" title="Shop" onPress={() => onNavigate('shop')} />
+          <MenuItem icon="star-outline" title="Daily challenges" onPress={() => onNavigate('challenges')} />
+          <MenuItem icon="chart-bar" title="Detailed stats" onPress={() => onNavigate('stats')} />
+          <MenuItem icon="history" title="Game history" onPress={() => onNavigate('history')} />
+          <MenuItem icon="podium" title="Leaderboard" onPress={() => onNavigate('leaderboard')} />
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
-
-const MenuItem = ({ icon, title, subtitle, onPress }: { icon: any, title: string, subtitle: string, onPress: () => void }) => (
-  <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-    <View style={styles.menuIconContainer}>
-      <MaterialCommunityIcons name={icon} size={24} color={Theme.colors.accentGold} />
-    </View>
-    <View style={styles.menuText}>
-      <Text style={styles.menuTitle}>{title}</Text>
-      <Text style={styles.menuSubtitle}>{subtitle}</Text>
-    </View>
-    <MaterialCommunityIcons name="chevron-right" size={24} color={Theme.colors.textSecondary} />
-  </TouchableOpacity>
-);
 
 const styles = StyleSheet.create({
   container: {
@@ -169,7 +153,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scrollContent: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
@@ -178,129 +163,155 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
+  headerLeft: {
+    width: 60,
+  },
+  headerRight: {
+    width: 60,
+    alignItems: 'flex-end',
+  },
   headerAction: {
     color: Theme.colors.textPrimary,
     fontSize: 16,
   },
+  headerLogoutText: {
+    color: Theme.colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '500',
+  },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   profileHeader: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginTop: 12,
+    marginBottom: 20,
   },
-  avatarContainer: {
-    position: 'relative',
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+  avatarCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: Theme.colors.surfaceCardBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
-  },
-  avatar: {
-    fontSize: 40,
-  },
-  levelBadge: {
-    position: 'absolute',
-    bottom: -5,
-    right: -5,
-    backgroundColor: Theme.colors.accentGold,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Theme.colors.background,
-  },
-  levelText: {
-    color: Theme.colors.background,
-    fontWeight: 'bold',
-    fontSize: 12,
+    marginBottom: 10,
   },
   username: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
     color: Theme.colors.textPrimary,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   memberSince: {
-    fontSize: 12,
-    color: Theme.colors.textSecondary,
+    fontSize: Theme.typography.typeScale.caption.fontSize,
+    color: Theme.colors.textMuted,
   },
   xpSection: {
-    backgroundColor: Theme.colors.surfaceCard,
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   xpHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 6,
   },
-  xpLabel: {
+  xpLevelLabel: {
     color: Theme.colors.textPrimary,
-    fontWeight: 'bold',
+    fontSize: 13,
+    fontWeight: '600',
   },
-  xpValue: {
+  xpNeedLabel: {
     color: Theme.colors.textSecondary,
-    fontSize: 12,
+    fontSize: 13,
   },
   progressBarBg: {
-    height: 8,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 4,
+    height: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 3,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: Theme.colors.accentGold,
-    borderRadius: 4,
+    backgroundColor: Theme.colors.accent,
+    borderRadius: 3,
   },
-  statsGrid: {
+
+  // Hero Win Rate Card
+  heroWinRateCard: {
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  heroWinRateValue: {
+    fontSize: Theme.typography.typeScale.heroMetric.fontSize,
+    fontWeight: Theme.typography.typeScale.heroMetric.fontWeight,
+    color: Theme.colors.accent,
+    marginBottom: 4,
+  },
+  heroWinRateLabel: {
+    fontSize: Theme.typography.typeScale.cardSubtitle.fontSize,
+    color: Theme.colors.textMuted,
+  },
+
+  // Secondary Stats Row
+  secondaryStatsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    gap: 10,
     marginBottom: 24,
   },
-  menu: {
+  secondaryStatTile: {
+    flex: 1,
     backgroundColor: Theme.colors.surfaceCard,
-    borderRadius: 16,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  secondaryStatValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: Theme.colors.textPrimary,
+    marginBottom: 2,
+  },
+  secondaryStatLabel: {
+    fontSize: Theme.typography.typeScale.caption.fontSize,
+    color: Theme.colors.textMuted,
+  },
+
+  // Unified Menu Container & List Items
+  menuContainer: {
+    backgroundColor: Theme.colors.surfaceCard,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     overflow: 'hidden',
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
   },
-  menuIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 215, 0, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  menuText: {
-    flex: 1,
+  menuIcon: {
+    marginRight: 14,
   },
   menuTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    flex: 1,
+    fontSize: Theme.typography.typeScale.cardTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.cardTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
-  menuSubtitle: {
-    fontSize: 12,
-    color: Theme.colors.textSecondary,
-    marginTop: 2,
-  }
 });
 
 export default ProfileScreen;

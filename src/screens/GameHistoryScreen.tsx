@@ -36,7 +36,7 @@ const HistoryItem = ({ result }: { result: GameResult }) => {
 
   const outcomeColor = isLocal
     ? Theme.colors.textSecondary
-    : isWin ? '#4CAF50' : '#EF4444';
+    : isWin ? '#4CAF50' : Theme.colors.danger;
   const outcomeLabel = isLocal
     ? `${result.winner === 'TIGER' ? 'Tigers' : 'Goats'} won`
     : isWin ? 'Victory' : 'Defeat';
@@ -88,7 +88,7 @@ const GameHistoryScreen: React.FC<GameHistoryScreenProps> = ({ onBack }) => {
 
       {!history ? (
         <View style={[styles.container, styles.center]}>
-          <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+          <ActivityIndicator size="large" color={Theme.colors.accent} />
         </View>
       ) : history.length === 0 ? (
         <View style={[styles.container, styles.center]}>
@@ -198,8 +198,7 @@ const styles = StyleSheet.create({
   },
   itemDate: {
     fontSize: 11,
-    color: Theme.colors.textSecondary,
-    opacity: 0.7,
+    color: Theme.colors.textMuted,
     marginTop: 2,
   },
   emptyTitle: {

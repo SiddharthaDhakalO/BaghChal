@@ -50,6 +50,8 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const [tigerDesign, setTigerDesign] = useState<PieceDesign | undefined>();
   const [goatDesign, setGoatDesign] = useState<PieceDesign | undefined>();
   const [boardDesign, setBoardDesign] = useState<BoardDesign | undefined>();
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gameStartTime = useRef(Date.now());
   const resultRecorded = useRef(false);
 
@@ -159,6 +161,20 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
     resultRecorded.current = false;
   };
 
+  const handleRestartPress = () => {
+    if (!confirmRestart) {
+      setConfirmRestart(true);
+      if (restartTimer.current) clearTimeout(restartTimer.current);
+      restartTimer.current = setTimeout(() => {
+        setConfirmRestart(false);
+      }, 3000);
+    } else {
+      if (restartTimer.current) clearTimeout(restartTimer.current);
+      setConfirmRestart(false);
+      handleNewGame();
+    }
+  };
+
   const statusText = state.winner
     ? `${playerLabel(state.winner)} win!`
     : isAiTurn
@@ -170,44 +186,53 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
+        {/* Merged Header: Back button + Turn Indicator in header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onExit} hitSlop={12}>
             <Text style={styles.headerAction}>‹ Menu</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Bagh-Chal</Text>
+          <View style={styles.headerTurnContainer}>
+            <MaterialCommunityIcons
+              name={state.turn === 'TIGER' ? 'fire' : 'leaf'}
+              size={18}
+              color={state.turn === 'TIGER' ? Theme.colors.accent : Theme.colors.textPrimary}
+            />
+            <Text style={styles.headerTurnText}>{statusText}</Text>
+          </View>
           <View style={styles.headerSpacer} />
         </View>
 
-        <View style={styles.scorePanel}>
-          <View style={styles.scoreItem}>
-            <Text style={styles.scoreLabel}>Goats placed</Text>
-            <Text style={styles.scoreValue}>
+        {/* Slim single-line stats row */}
+        <View style={styles.slimStatsRow}>
+          <View style={styles.slimStatItem}>
+            <Text style={styles.slimStatLabel}>GOATS PLACED</Text>
+            <Text style={styles.slimStatValue}>
               {state.goatsPlaced}/{TOTAL_GOATS}
             </Text>
           </View>
-          <View style={styles.scoreItem}>
-            <Text style={styles.scoreLabel}>Goats captured</Text>
-            <Text style={[styles.scoreValue, { color: Theme.colors.accentTiger[0] }]}>
+          <View style={styles.slimStatItemRight}>
+            <Text style={styles.slimStatLabel}>CAPTURED</Text>
+            <Text style={styles.slimStatDangerValue}>
               {state.goatsCaptured}/{GOATS_TO_WIN}
             </Text>
           </View>
         </View>
 
-        <Text style={styles.status}>
-          {state.winner ? '' : state.turn === 'TIGER' ? '🐯 ' : '🐐 '}{statusText}
-        </Text>
+        {/* Expanded middle board container */}
+        <View style={styles.boardWrapper}>
+          <GameBoard
+            gameState={state}
+            selectedPosition={selected}
+            validMoves={validMoves}
+            lastMove={lastMove}
+            onPositionPress={handlePositionPress}
+            tigerDesign={tigerDesign}
+            goatDesign={goatDesign}
+            boardDesign={boardDesign}
+          />
+        </View>
 
-        <GameBoard
-          gameState={state}
-          selectedPosition={selected}
-          validMoves={validMoves}
-          lastMove={lastMove}
-          onPositionPress={handlePositionPress}
-          tigerDesign={tigerDesign}
-          goatDesign={goatDesign}
-          boardDesign={boardDesign}
-        />
-
+        {/* Controls: Undo (neutral outline) vs Restart (danger outline + 1-tap confirm) */}
         <View style={styles.controls}>
           <TouchableOpacity
             style={[styles.undoButton, history.length <= 1 && styles.disabled]}
@@ -217,13 +242,13 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
             <Text style={styles.undoButtonText}>↩ Undo</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[
-              styles.newGameButton,
-              { backgroundColor: state.turn === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGold }
-            ]}
-            onPress={handleNewGame}
+            style={[styles.restartOutlineButton, confirmRestart && styles.restartOutlineButtonConfirm]}
+            onPress={handleRestartPress}
+            activeOpacity={0.8}
           >
-            <Text style={styles.newGameButtonText}>⟳ Restart</Text>
+            <Text style={styles.restartOutlineButtonText}>
+              {confirmRestart ? 'Tap to confirm' : '⟳ Restart'}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -233,7 +258,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
               <MaterialCommunityIcons 
                 name={state.winner === 'TIGER' ? 'paw' : 'sheep'} 
                 size={52} 
-                color={state.winner === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGoat} 
+                color={state.winner === 'TIGER' ? Theme.colors.accent : Theme.colors.textPrimary} 
               />
               <Text style={styles.winnerText}>
                 {playerLabel(state.winner)} win!
@@ -246,7 +271,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
               {rewards && rewards.xpGained > 0 && (
                 <View style={styles.rewardsSection}>
                   <View style={styles.xpBadge}>
-                    <MaterialCommunityIcons name="star-four-points" size={16} color={Theme.colors.accentGold} />
+                    <MaterialCommunityIcons name="star-four-points" size={Theme.typography.iconSize} color={Theme.colors.accent} />
                     <Text style={styles.xpBadgeText}>+{rewards.xpGained} XP</Text>
                   </View>
                   {rewards.leveledUp && (
@@ -263,14 +288,12 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
                   })}
                 </View>
               )}
+              {/* Play again is the primary CTA post-game -> accent color */}
               <TouchableOpacity
-                style={[
-                  styles.newGameButton, 
-                  { backgroundColor: state.winner === 'TIGER' ? Theme.colors.accentTiger[0] : Theme.colors.accentGold, width: '100%', alignItems: 'center' }
-                ]}
+                style={styles.playAgainButton}
                 onPress={handleNewGame}
               >
-                <Text style={styles.newGameButtonText}>Play again</Text>
+                <Text style={styles.playAgainButtonText}>Play again</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onExit} hitSlop={8}>
                 <Text style={styles.winnerMenuLink}>Back to menu</Text>
@@ -300,74 +323,100 @@ const styles = StyleSheet.create({
   },
   headerAction: {
     color: Theme.colors.textPrimary,
-    fontSize: 17,
-    width: 70,
+    fontSize: 16,
+    width: 60,
   },
   headerSpacer: {
-    width: 70,
+    width: 60,
   },
-  title: {
-    fontSize: 22,
+  headerTurnContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  headerTurnText: {
+    fontSize: 16,
     fontWeight: 'bold',
     color: Theme.colors.textPrimary,
   },
-  scorePanel: {
+  slimStatsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    backgroundColor: Theme.colors.surfaceCard,
-    borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    marginHorizontal: 16,
-    borderRadius: 12,
-    paddingVertical: 12,
-    marginTop: 8,
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingVertical: 6,
+    marginBottom: 4,
   },
-  scoreItem: {
-    alignItems: 'center',
+  slimStatItem: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
   },
-  scoreLabel: {
-    color: Theme.colors.textSecondary,
-    fontSize: 12,
+  slimStatItemRight: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
   },
-  scoreValue: {
-    color: Theme.colors.accentGold,
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginTop: 2,
-  },
-  status: {
-    textAlign: 'center',
-    color: Theme.colors.accentGold,
-    fontSize: 17,
+  slimStatLabel: {
+    color: Theme.colors.textMuted,
+    fontSize: 11,
     fontWeight: '600',
-    marginVertical: 14,
+    letterSpacing: 0.5,
+  },
+  slimStatValue: {
+    color: Theme.colors.textPrimary,
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  slimStatDangerValue: {
+    color: Theme.colors.danger,
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  boardWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 4,
   },
   controls: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 14,
-    marginTop: 20,
+    gap: 16,
+    paddingHorizontal: 20,
+    marginBottom: 16,
+    marginTop: 8,
   },
   undoButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1.5,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 14,
+    flex: 1,
+    alignItems: 'center',
   },
   undoButtonText: {
     color: Theme.colors.textPrimary,
     fontSize: 15,
     fontWeight: '600',
   },
-  newGameButton: {
-    paddingVertical: 12,
+  restartOutlineButton: {
+    backgroundColor: 'transparent',
+    borderColor: Theme.colors.dangerBorder,
+    borderWidth: 1.5,
+    paddingVertical: 14,
     paddingHorizontal: 24,
-    borderRadius: 12,
+    borderRadius: 14,
+    flex: 1,
+    alignItems: 'center',
   },
-  newGameButtonText: {
-    color: Theme.colors.background,
+  restartOutlineButtonConfirm: {
+    backgroundColor: 'rgba(178, 58, 46, 0.15)',
+    borderColor: Theme.colors.danger,
+  },
+  restartOutlineButtonText: {
+    color: Theme.colors.danger,
     fontSize: 15,
     fontWeight: 'bold',
   },
@@ -406,9 +455,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   winnerMenuLink: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.textSecondary,
     fontSize: 15,
     marginTop: 6,
+  },
+  playAgainButton: {
+    backgroundColor: Theme.colors.accent,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+  },
+  playAgainButtonText: {
+    color: Theme.colors.background,
+    fontSize: 15,
+    fontWeight: 'bold',
   },
   rewardsSection: {
     alignItems: 'center',
@@ -419,13 +481,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(224, 145, 47, 0.15)',
+    backgroundColor: 'rgba(216, 98, 43, 0.15)',
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 14,
   },
   xpBadgeText: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: 'bold',
     fontSize: 15,
   },

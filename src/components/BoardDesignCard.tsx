@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   previewContainerActive: {
-    borderColor: Theme.colors.accentGold,
+    borderColor: Theme.colors.accent,
   },
   miniBoardContainer: {
     borderRadius: 8,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   unlockText: {
     fontSize: 10,
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontWeight: '600',
   },
   equipButton: {
@@ -191,12 +191,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   equipButtonActive: {
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
   },
   equipButtonPreviewing: {
-    backgroundColor: 'rgba(224,145,47,0.25)',
+    backgroundColor: 'rgba(216,98,43,0.25)',
     borderWidth: 1,
-    borderColor: Theme.colors.accentGold,
+    borderColor: Theme.colors.accent,
   },
   equipButtonText: {
     color: Theme.colors.textPrimary,

@@ -57,13 +57,13 @@ const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ onBack }) => {
       </View>
 
       <View style={styles.timerContainer}>
-        <MaterialCommunityIcons name="clock-outline" size={20} color={Theme.colors.accentGold} />
+        <MaterialCommunityIcons name="clock-outline" size={Theme.typography.iconSize} color={Theme.colors.textSecondary} />
         <Text style={styles.timerText}>Refreshes in {timeRemaining}</Text>
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={Theme.colors.accentGold} />
+          <ActivityIndicator size="large" color={Theme.colors.accent} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
-    backgroundColor: 'rgba(255, 215, 0, 0.1)',
+    backgroundColor: 'rgba(216, 98, 43, 0.08)',
   },
   timerText: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     marginLeft: 8,
     fontWeight: '600',
   },
@@ -152,8 +152,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardCompleted: {
-    opacity: 0.8,
-    borderColor: Theme.colors.accentGold,
+    borderColor: Theme.colors.accent,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -165,11 +164,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textTransform: 'uppercase',
   },
-  diffEasy: { color: '#4CAF50' },
-  diffMedium: { color: '#FF9800' },
-  diffHard: { color: '#EF4444' },
+  diffEasy: { color: Theme.colors.difficulty.easy },
+  diffMedium: { color: Theme.colors.difficulty.medium },
+  diffHard: { color: Theme.colors.difficulty.hard },
   rewardBadge: {
-    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+    backgroundColor: 'rgba(216, 98, 43, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -177,7 +176,7 @@ const styles = StyleSheet.create({
   rewardText: {
     fontSize: 11,
     fontWeight: 'bold',
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
   },
   challengeTitle: {
     fontSize: 18,
@@ -204,7 +203,7 @@ const styles = StyleSheet.create({
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
     borderRadius: 4,
   },
   progressText: {
@@ -215,7 +214,7 @@ const styles = StyleSheet.create({
   completedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 6,

@@ -226,7 +226,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
 
   const lineColor = boardDesign?.lineColor ?? '#8B5E3C';
   const dotColor = boardDesign?.dotColor ?? '#8B5E3C';
-  const accentColor = boardDesign?.accentColor ?? Theme.colors.accentGold;
+  const accentColor = boardDesign?.accentColor ?? Theme.colors.accent;
 
   const lines: React.ReactElement[] = [];
   CONNECTIONS.forEach((neighbors, from) => {
@@ -325,10 +325,10 @@ const GameBoard: React.FC<GameBoardProps> = ({
         const design = isTiger ? tigerDesign : goatDesign;
         const backgroundColor = design
           ? design.color
-          : isTiger ? Theme.colors.accentTiger[0] : Theme.colors.accentGoat;
+          : isTiger ? Theme.colors.accent : Theme.colors.surfaceCard;
         const borderColor = design
           ? (design.gradient ? design.gradient[design.gradient.length - 1] : design.color)
-          : isTiger ? Theme.colors.accentTiger[1] : '#D6C7B1';
+          : isTiger ? Theme.colors.accentDark : Theme.colors.surfaceCardBorder;
         return (
           <Animated.View
             key={piece.id}
@@ -351,9 +351,9 @@ const GameBoard: React.FC<GameBoardProps> = ({
               <Text style={{ fontSize: PIECE_RADIUS * 1.1 }}>{design.emoji}</Text>
             ) : (
               <MaterialCommunityIcons
-                name={isTiger ? 'paw' : 'sheep'}
-                size={PIECE_RADIUS * 1.3}
-                color={isTiger ? Theme.colors.background : Theme.colors.textOnGoatCard}
+                name={isTiger ? 'fire' : 'leaf'}
+                size={PIECE_RADIUS * 1.25}
+                color={isTiger ? Theme.colors.background : Theme.colors.textPrimary}
               />
             )}
           </Animated.View>

@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rewardBadge: {
-    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+    backgroundColor: 'rgba(216, 98, 43, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   rewardText: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
   },
   description: {
     fontSize: 13,
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   lockedText: {
-    color: Theme.colors.textSecondary,
+    color: Theme.colors.textMuted,
   },
   progressSection: {
     flexDirection: 'row',
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
     borderRadius: 3,
   },
   progressText: {

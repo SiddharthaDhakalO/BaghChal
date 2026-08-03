@@ -124,14 +124,13 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   sectionTitle: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 8,
   },
   body: {
     color: Theme.colors.textPrimary,
-    opacity: 0.85,
     fontSize: 15,
     lineHeight: 22,
     flex: 1,
@@ -141,7 +140,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   bulletDot: {
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     marginRight: 8,
     fontSize: 15,
     lineHeight: 22,

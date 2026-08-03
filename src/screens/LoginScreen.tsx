@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: Theme.colors.accentGold,
+    color: Theme.colors.accent,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   submitButton: {
-    backgroundColor: Theme.colors.accentGold,
+    backgroundColor: Theme.colors.accent,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   errorText: {
-    color: '#EF4444',
+    color: Theme.colors.danger,
     textAlign: 'center',
     marginTop: 8,
   }
