@@ -15,6 +15,7 @@ import {
   GameState,
   GOATS_TO_WIN,
   PieceDesign,
+  BoardDesign,
   Player,
   TOTAL_GOATS,
   AIDifficulty,
@@ -22,6 +23,7 @@ import {
 import UserService from '../services/UserService';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { PIECE_DESIGNS } from '../data/pieceDesigns';
+import { BOARD_DESIGNS } from '../data/boardDesigns';
 import { Theme } from '../theme';
 
 const AI_MOVE_DELAY_MS = 400;
@@ -47,6 +49,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const [rewards, setRewards] = useState<GameRewards | null>(null);
   const [tigerDesign, setTigerDesign] = useState<PieceDesign | undefined>();
   const [goatDesign, setGoatDesign] = useState<PieceDesign | undefined>();
+  const [boardDesign, setBoardDesign] = useState<BoardDesign | undefined>();
   const gameStartTime = useRef(Date.now());
   const resultRecorded = useRef(false);
 
@@ -58,9 +61,13 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
   const isAiTurn = !state.winner && state.turn === aiPlayer;
 
   useEffect(() => {
-    UserService.getSelectedDesigns().then(({ tiger, goat }) => {
+    Promise.all([
+      UserService.getSelectedDesigns(),
+      UserService.getSelectedBoardDesign(),
+    ]).then(([{ tiger, goat }, boardId]) => {
       setTigerDesign(PIECE_DESIGNS.find((d) => d.id === tiger));
       setGoatDesign(PIECE_DESIGNS.find((d) => d.id === goat));
+      setBoardDesign(BOARD_DESIGNS.find((d) => d.id === boardId));
     });
   }, []);
 
@@ -198,6 +205,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ mode, difficulty = 3, onExit })
           onPositionPress={handlePositionPress}
           tigerDesign={tigerDesign}
           goatDesign={goatDesign}
+          boardDesign={boardDesign}
         />
 
         <View style={styles.controls}>

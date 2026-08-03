@@ -4,7 +4,7 @@ import Svg, { Circle, G, Line } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CONNECTIONS } from '../game-logic/GameEngine';
-import { GameState, PieceDesign } from '../game-logic/types';
+import { BoardDesign, GameState, PieceDesign } from '../game-logic/types';
 import { Theme } from '../theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -24,6 +24,7 @@ interface GameBoardProps {
   onPositionPress: (position: number) => void;
   tigerDesign?: PieceDesign;
   goatDesign?: PieceDesign;
+  boardDesign?: BoardDesign;
 }
 
 interface PieceData {
@@ -45,6 +46,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
   onPositionPress,
   tigerDesign,
   goatDesign,
+  boardDesign,
 }) => {
   const [pieces, setPieces] = useState<PieceData[]>([]);
   const isFirstRender = useRef(true);
@@ -222,6 +224,10 @@ const GameBoard: React.FC<GameBoardProps> = ({
     }
   }, [isFirstRender.current, gameState.board]);
 
+  const lineColor = boardDesign?.lineColor ?? '#8B5E3C';
+  const dotColor = boardDesign?.dotColor ?? '#8B5E3C';
+  const accentColor = boardDesign?.accentColor ?? Theme.colors.accentGold;
+
   const lines: React.ReactElement[] = [];
   CONNECTIONS.forEach((neighbors, from) => {
     for (const to of neighbors) {
@@ -233,7 +239,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
           y1={pointY(from)}
           x2={pointX(to)}
           y2={pointY(to)}
-          stroke="#8B5E3C"
+          stroke={lineColor}
           strokeWidth={2}
         />,
       );
@@ -241,7 +247,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
   });
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, boardDesign ? { backgroundColor: boardDesign.boardColor } : {}]}>
       <Svg width={BOARD_SIZE} height={BOARD_SIZE}>
         <G>{lines}</G>
         
@@ -253,7 +259,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
               cx={pointX(i)}
               cy={pointY(i)}
               r={4}
-              fill="#8B5E3C"
+              fill={dotColor}
             />
           ))}
         </G>
@@ -265,7 +271,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
             cy={pointY(lastMove.to)}
             r={PIECE_RADIUS + 6}
             fill="none"
-            stroke={Theme.colors.accentGold}
+            stroke={accentColor}
             strokeWidth={2}
             opacity={0.6}
           />
@@ -277,7 +283,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
             cy={pointY(selectedPosition)}
             r={PIECE_RADIUS + 6}
             fill="none"
-            stroke={Theme.colors.accentGold}
+            stroke={accentColor}
             strokeWidth={3}
           />
         )}
@@ -291,7 +297,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
               cy={pointY(i)}
               r={PIECE_RADIUS * 0.55}
               fill="none"
-              stroke={Theme.colors.accentGold}
+              stroke={accentColor}
               strokeWidth={3}
               opacity={0.8}
             />

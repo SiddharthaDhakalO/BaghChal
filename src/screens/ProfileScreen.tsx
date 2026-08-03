@@ -111,9 +111,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onNavigate, onLog
             onPress={() => onNavigate('achievements')} 
           />
           <MenuItem 
-            icon="palette" 
-            title="Piece Designs" 
-            subtitle="Customize tigers and goats"
+            icon="store" 
+            title="Shop" 
+            subtitle="Piece & board designs"
             onPress={() => onNavigate('shop')} 
           />
           <MenuItem 

@@ -8,9 +8,12 @@ export const StorageKeys = {
   ACHIEVEMENTS: '@baghchal_achievements',
   DESIGNS: '@baghchal_designs',
   SELECTED_DESIGNS: '@baghchal_selected_designs',
+  BOARD_DESIGNS: '@baghchal_board_designs',
+  SELECTED_BOARD: '@baghchal_selected_board',
   RESULTS: '@baghchal_results',
   CHALLENGES: '@baghchal_challenges',
 };
+
 
 class StorageService {
   async saveItem<T>(key: string, value: T): Promise<void> {

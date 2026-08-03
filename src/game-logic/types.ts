@@ -151,6 +151,18 @@ export interface PieceDesign {
   emoji?: string;
 }
 
+export interface BoardDesign {
+  id: string;
+  name: string;
+  description: string;
+  rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary';
+  unlockRequirement?: string;
+  boardColor: string;
+  lineColor: string;
+  dotColor: string;
+  accentColor: string;
+}
+
 export interface GameResult {
   winner: Player | null;
   playerRole: Player | null; // null if LOCAL

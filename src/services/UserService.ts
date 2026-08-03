@@ -9,6 +9,7 @@ import {
 } from '../game-logic/types';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { PIECE_DESIGNS } from '../data/pieceDesigns';
+import { BOARD_DESIGNS } from '../data/boardDesigns';
 import { CHALLENGE_TEMPLATES } from '../data/challenges';
 
 const INITIAL_STATS: UserStats = {
@@ -179,12 +180,20 @@ class UserService {
       nextLevelXP = user.level * 100;
       leveledUp = true;
 
-      // Check level-based design unlocks
-      const unlocks = PIECE_DESIGNS.filter(d => 
+      // Check level-based piece design unlocks
+      const pieceUnlocks = PIECE_DESIGNS.filter(d =>
         d.unlockRequirement && d.unlockRequirement.includes(`Level ${user.level}`)
       );
-      for (const unlock of unlocks) {
+      for (const unlock of pieceUnlocks) {
         await this.unlockPieceDesign(unlock.id);
+      }
+
+      // Check level-based board design unlocks
+      const boardUnlocks = BOARD_DESIGNS.filter(d =>
+        d.unlockRequirement && d.unlockRequirement.includes(`Level ${user.level}`)
+      );
+      for (const unlock of boardUnlocks) {
+        await this.unlockBoardDesign(unlock.id);
       }
     }
 
@@ -237,6 +246,52 @@ class UserService {
     
     const key = `${StorageKeys.SELECTED_DESIGNS}_${user.username}`;
     await StorageService.saveItem(key, { tiger, goat });
+  }
+
+  // Board Designs
+  async getUnlockedBoardDesigns(): Promise<string[]> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return ['board_classic'];
+
+    const key = `${StorageKeys.BOARD_DESIGNS}_${user.username}`;
+    const designs = await StorageService.getItem<string[]>(key);
+
+    if (!designs) {
+      const initial = ['board_classic'];
+      await StorageService.saveItem(key, initial);
+      return initial;
+    }
+    return designs;
+  }
+
+  async unlockBoardDesign(id: string): Promise<void> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return;
+
+    const key = `${StorageKeys.BOARD_DESIGNS}_${user.username}`;
+    const designs = await this.getUnlockedBoardDesigns();
+
+    if (!designs.includes(id)) {
+      designs.push(id);
+      await StorageService.saveItem(key, designs);
+    }
+  }
+
+  async getSelectedBoardDesign(): Promise<string> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return 'board_classic';
+
+    const key = `${StorageKeys.SELECTED_BOARD}_${user.username}`;
+    const selected = await StorageService.getItem<string>(key);
+    return selected || 'board_classic';
+  }
+
+  async setSelectedBoardDesign(id: string): Promise<void> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return;
+
+    const key = `${StorageKeys.SELECTED_BOARD}_${user.username}`;
+    await StorageService.saveItem(key, id);
   }
 
   // Daily Challenges

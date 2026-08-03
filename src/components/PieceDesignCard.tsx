@@ -9,6 +9,7 @@ interface PieceDesignCardProps {
   isUnlocked: boolean;
   isEquipped: boolean;
   onEquip: (id: string) => void;
+  onPreview?: (id: string) => void;
 }
 
 const RARITY_COLORS = {
@@ -22,11 +23,13 @@ export const PieceDesignCard: React.FC<PieceDesignCardProps> = ({
   design, 
   isUnlocked, 
   isEquipped, 
-  onEquip 
+  onEquip,
+  onPreview,
 }) => {
   return (
     <View style={[styles.container, !isUnlocked && styles.lockedContainer]}>
-      <View style={styles.previewContainer}>
+      <TouchableOpacity onPress={() => onPreview?.(design.id)} activeOpacity={0.85}>
+        <View style={styles.previewContainer}>
         {design.gradient ? (
           <LinearGradient
             colors={design.gradient}
@@ -43,7 +46,8 @@ export const PieceDesignCard: React.FC<PieceDesignCardProps> = ({
         <View style={[styles.rarityBadge, { backgroundColor: RARITY_COLORS[design.rarity] }]}>
           <Text style={styles.rarityText}>{design.rarity}</Text>
         </View>
-      </View>
+        </View>
+      </TouchableOpacity>
       
       <View style={styles.infoContainer}>
         <Text style={styles.title}>{design.name}</Text>
