@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     width: 70,
   },
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   content: {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: Theme.colors.accent,
-    fontSize: 18,
+    fontSize: Theme.typography.typeScale.sectionTitle.fontSize,
     fontWeight: '700',
     marginBottom: 8,
   },

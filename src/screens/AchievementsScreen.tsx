@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   headerRight: {
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   categories: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: Theme.colors.surfaceCardBorder,
   },
   categoriesContent: {
     paddingHorizontal: 16,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   categoryTabActive: {
     backgroundColor: Theme.colors.accent,

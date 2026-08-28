@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
   formContainer: {
     backgroundColor: Theme.colors.surfaceCard,
     padding: 24,
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: Theme.cards.borderRadius,
+    borderWidth: Theme.cards.borderWidth,
     borderColor: Theme.colors.surfaceCardBorder,
   },
   title: {
@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 8,
+    borderColor: Theme.colors.surfaceCardBorder,
+    borderRadius: 10,
     padding: 12,
     color: Theme.colors.textPrimary,
     fontSize: 16,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   submitButton: {
     backgroundColor: Theme.colors.accent,
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
     marginTop: 16,
   },

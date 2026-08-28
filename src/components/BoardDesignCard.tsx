@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 16,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     padding: 12,
     marginBottom: 14,
     width: '48%',
@@ -171,13 +171,13 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   description: {
-    fontSize: 10,
+    fontSize: Theme.typography.typeScale.caption.fontSize - 1,
     color: Theme.colors.textSecondary,
     marginBottom: 6,
     lineHeight: 14,
   },
   unlockText: {
-    fontSize: 10,
+    fontSize: Theme.typography.typeScale.caption.fontSize - 1,
     color: Theme.colors.accent,
     fontWeight: '600',
   },

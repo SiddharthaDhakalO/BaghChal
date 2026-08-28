@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   backButton: { width: 60 },
   headerAction: { color: Theme.colors.textPrimary, fontSize: 16 },
-  title: { fontSize: 20, fontWeight: 'bold', color: Theme.colors.textPrimary },
+  title: { fontSize: Theme.typography.typeScale.screenTitle.fontSize, fontWeight: Theme.typography.typeScale.screenTitle.fontWeight, color: Theme.colors.textPrimary },
   headerRight: { width: 60 },
   timerContainer: {
     flexDirection: 'row',
@@ -147,8 +147,8 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 16,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     padding: 16,
   },
   cardCompleted: {

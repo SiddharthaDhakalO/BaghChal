@@ -133,8 +133,8 @@ const styles = StyleSheet.create({
     width: 60,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   listContent: {
@@ -146,8 +146,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 14,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     overflow: 'hidden',
   },
   outcomeStripe: {

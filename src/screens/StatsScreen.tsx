@@ -137,8 +137,8 @@ const styles = StyleSheet.create({
     width: 60,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   scrollContent: {
@@ -146,8 +146,8 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: Theme.typography.typeScale.sectionTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.sectionTitle.fontWeight,
     color: Theme.colors.textSecondary,
     marginTop: 16,
     marginBottom: 10,
@@ -158,16 +158,16 @@ const styles = StyleSheet.create({
   aiList: {
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 16,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     overflow: 'hidden',
   },
   aiRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
+    padding: Theme.cards.padding,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: Theme.colors.surfaceCardBorder,
   },
   aiEmoji: {
     fontSize: 20,

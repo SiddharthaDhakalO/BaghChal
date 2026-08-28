@@ -50,8 +50,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
-    borderRadius: 16,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     padding: 16,
     marginBottom: 12,
     alignItems: 'center',
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.accent,
   },
   description: {
-    fontSize: 13,
+    fontSize: Theme.typography.typeScale.cardSubtitle.fontSize,
     color: Theme.colors.textSecondary,
     marginBottom: 8,
   },
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   progressText: {
-    fontSize: 11,
+    fontSize: Theme.typography.typeScale.caption.fontSize,
     color: Theme.colors.textSecondary,
     width: 40,
     textAlign: 'right',

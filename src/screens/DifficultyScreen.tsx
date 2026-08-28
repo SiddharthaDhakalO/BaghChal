@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
     width: 70,
   },
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   modeIndicator: {
@@ -170,10 +170,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
+    borderWidth: Theme.cards.borderWidth,
     borderLeftWidth: 4,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: Theme.cards.borderRadius,
+    padding: Theme.cards.padding,
   },
   iconWrap: {
     width: 42,
@@ -210,10 +210,10 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   startButton: {
-    backgroundColor: Theme.colors.accent, // accent.600 — the single primary action on this screen
+    backgroundColor: Theme.colors.accent,
     paddingVertical: 16,
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: Theme.cards.borderRadius,
   },
   startButtonText: {
     color: Theme.colors.background,

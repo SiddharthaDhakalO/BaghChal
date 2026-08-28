@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     width: 60,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   userSummary: {
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(216, 98, 43, 0.12)',
     borderColor: Theme.colors.accent,
-    borderWidth: 1,
-    borderRadius: 16,
+    borderWidth: Theme.cards.borderWidth,
+    borderRadius: Theme.cards.borderRadius,
     marginHorizontal: 16,
     marginBottom: 12,
     padding: 16,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Theme.colors.surfaceCard,
     borderColor: Theme.colors.surfaceCardBorder,
-    borderWidth: 1,
+    borderWidth: Theme.cards.borderWidth,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -268,9 +268,8 @@ const styles = StyleSheet.create({
   },
   footerNote: {
     textAlign: 'center',
-    fontSize: 11,
-    color: Theme.colors.textSecondary,
-    opacity: 0.7,
+    fontSize: Theme.typography.typeScale.caption.fontSize,
+    color: Theme.colors.textMuted,
     paddingVertical: 10,
   },
 });

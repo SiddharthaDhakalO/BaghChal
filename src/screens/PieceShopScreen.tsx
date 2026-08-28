@@ -337,8 +337,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: Theme.typography.typeScale.screenTitle.fontSize,
+    fontWeight: Theme.typography.typeScale.screenTitle.fontWeight,
     color: Theme.colors.textPrimary,
   },
   scrollContent: {
@@ -350,10 +350,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 16,
     backgroundColor: Theme.colors.surfaceCard,
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: Theme.cards.borderRadius,
+    borderWidth: Theme.cards.borderWidth,
     borderColor: Theme.colors.surfaceCardBorder,
-    padding: 14,
+    padding: Theme.cards.padding,
   },
   previewLabel: {
     color: Theme.colors.textSecondary,
